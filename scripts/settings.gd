@@ -19,4 +19,5 @@ func save() -> void:
 
 func apply() -> void:
 	Engine.max_fps = 60
+	AudioServer.set_bus_volume_db(0, linear_to_db(float(data.volume)))
 	get_viewport().scaling_3d_scale = [0.6, 0.8, 1.0][int(data.quality)]

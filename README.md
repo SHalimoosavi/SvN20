@@ -15,7 +15,7 @@ Create a keystore with `keytool`, then add repository secrets `RELEASE_KEYSTORE_
 None yet.
 
 ## Current gaps
-No audio or volume setting, minimap, damage direction indicator, live scoreboard or LOD. Not yet profiled on a phone.
+No music or footstep sounds, minimap, damage direction indicator, live scoreboard or LOD. Not yet profiled on a phone.
 
 ## Roadmap
 1. Close the gaps above.

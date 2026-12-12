@@ -66,6 +66,7 @@ func _build_map() -> void:
 	region.bake_navigation_mesh(false)
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-1.0, 0.6, 0)
+	sun.shadow_enabled = Settings.data.quality == 2
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -85,6 +86,7 @@ func start() -> void:
 		a.setup("You" if i == 0 else "Bot %d" % i, Color.SKY_BLUE if i == 0 else Color.from_hsv(i / 24.0, 0.7, 0.85))
 		a.position = SPAWNS[i]
 		a.rotation.y = atan2(SPAWNS[i].x, SPAWNS[i].z)
+		a.damage_scale = 1.0 if i == 0 else 0.4
 		a.died.connect(_on_died)
 		world.add_child(a)
 		actors.append(a)
@@ -100,6 +102,10 @@ func start() -> void:
 		world.add_child(brain)
 	camera.reparent(player.head, false)
 	camera.transform = Transform3D.IDENTITY
+	for c in camera.get_children():
+		c.free()
+	camera.add_child(Actor.make_gun(Vector3(0.25, -0.27, -0.72)))
+	camera.near = 0.05
 	time_left = TIME_LIMIT
 	running = true
 	hud.begin(player)

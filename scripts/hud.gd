@@ -20,7 +20,7 @@ func _ready() -> void:
 	for c: Control in [pad, info, log_label, menu]:
 		add_child(c)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pad.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pad.draw.connect(_draw_pad)
 	info.position = Vector2(30, 20)
 	log_label.position = Vector2(800, 20)
@@ -45,6 +45,7 @@ func _settings() -> void:
 	_cycle("Graphics", "quality", [0, 1, 2], ["Low", "Medium", "High"])
 	_cycle("Button size", "size", [0.8, 1.0, 1.2], ["Small", "Medium", "Large"])
 	_cycle("Button opacity", "opacity", [0.3, 0.6, 0.9], ["30%", "60%", "90%"])
+	_cycle("Sound volume", "volume", [0.0, 0.4, 0.8], ["Off", "Low", "High"])
 	_cycle("FPS counter", "fps", [false, true], ["Off", "On"])
 	_button("Back", func() -> void: show_menu("SVN20"))
 
@@ -147,6 +148,8 @@ func _process(delta: float) -> void:
 		var game := get_parent()
 		var w: Dictionary = Actor.WEAPONS[player.weapon]
 		info.text = "HP %d\n%s  %s\nKills %d   Time %d" % [maxi(player.health, 0), w.name, "reloading" if player.reloading > 0 else "%d/%d" % [player.ammo[player.weapon], w.mag], player.kills, int(game.time_left)]
+		if not player.alive:
+			info.text += "\nRespawning..."
 		if Settings.data.fps:
 			info.text += "\nFPS %d" % Engine.get_frames_per_second()
 
