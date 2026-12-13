@@ -143,6 +143,8 @@ func feed(text: String) -> void:
 
 func _process(delta: float) -> void:
 	marker -= delta
+	if player:
+		player.hurt = maxf(player.hurt - delta, 0.0)
 	pad.queue_redraw()
 	if player:
 		var game := get_parent()
@@ -157,9 +159,21 @@ func _draw_pad() -> void:
 	if player == null:
 		return
 	var c := pad.size / 2
-	var col := Color.RED if marker > 0 else Color.WHITE
+	var col := (Color.YELLOW if player.headshot else Color.RED) if marker > 0 else Color.WHITE
 	for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		pad.draw_line(c + d * 7, c + d * 18, col, 2)
+	if player.hurt > 0.0:
+		var to := player.to_local(player.hurt_from)
+		var angle := atan2(to.z, to.x)
+		pad.draw_arc(c, 110, angle - 0.35, angle + 0.35, 12, Color(1, 0.1, 0.1, player.hurt), 12)
+	var map := Vector2(pad.size.x / 2.0, 90)
+	pad.draw_rect(Rect2(map - Vector2(78, 78), Vector2(156, 156)), Color(0, 0, 0, 0.45))
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			pad.draw_rect(Rect2(map + Vector2(13 * sx - 4, 13 * sz - 3) * 3.0, Vector2(24, 18)), Color(0.75, 0.7, 0.6, 0.6))
+	for other: Actor in get_parent().actors:
+		if other.alive and (other == player or other.cooldown > 0.0):
+			pad.draw_circle(map + Vector2(other.position.x, other.position.z) * 3.0, 4, Color.WHITE if other == player else Color.RED)
 	var a: float = Settings.data.opacity
 	var s: float = Settings.data.size
 	var base := origin if stick_id >= 0 else Vector2(180, pad.size.y - 180)

@@ -12,6 +12,9 @@ var camera := Camera3D.new()
 var time_left := 0.0
 var running := false
 var world := Node3D.new()
+var viewmodel := Node3D.new()
+var _shown := -1
+var _bob := 0.0
 
 func _ready() -> void:
 	add_child(world)
@@ -70,10 +73,15 @@ func _build_map() -> void:
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color(0.55, 0.7, 0.85)
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color(0.5, 0.5, 0.55)
+	var sky := Sky.new()
+	sky.sky_material = ProceduralSkyMaterial.new()
+	env.environment.background_mode = Environment.BG_SKY
+	env.environment.sky = sky
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment.fog_enabled = true
+	env.environment.fog_density = 0.002
+	env.environment.fog_light_color = Color(0.7, 0.75, 0.8)
 	add_child(env)
 
 func start() -> void:
@@ -103,8 +111,11 @@ func start() -> void:
 	camera.reparent(player.head, false)
 	camera.transform = Transform3D.IDENTITY
 	for c in camera.get_children():
+		camera.remove_child(c)
+	for c in viewmodel.get_children():
 		c.free()
-	camera.add_child(Actor.make_gun(Vector3(0.25, -0.27, -0.72)))
+	camera.add_child(viewmodel)
+	_shown = -1
 	camera.near = 0.05
 	time_left = TIME_LIMIT
 	running = true
@@ -131,6 +142,26 @@ func _safe_spawn() -> Vector3:
 			score = near
 			best = s
 	return best
+
+func _process(delta: float) -> void:
+	if not running:
+		return
+	if _shown != player.weapon:
+		_shown = player.weapon
+		for c in viewmodel.get_children():
+			c.queue_free()
+		viewmodel.add_child(Actor.make_gun(_shown))
+		viewmodel.scale = Vector3.ONE * 0.8
+		viewmodel.position.y = -0.7
+		viewmodel.scale = Vector3.ONE * 0.55
+	_bob += delta * Vector2(player.velocity.x, player.velocity.z).length() * 1.8
+	var aiming: bool = player.cmd.aim
+	var kick := maxf(player.cooldown, 0.0) * 0.25
+	var rest := Vector3(0.0 if aiming else 0.2, -0.13 if aiming else -0.19, -0.55 + minf(kick, 0.08))
+	rest += Vector3(cos(_bob) * 0.012, absf(sin(_bob)) * 0.012, 0)
+	viewmodel.position = viewmodel.position.lerp(rest, minf(delta * 14.0, 1.0))
+	viewmodel.rotation.x = lerpf(viewmodel.rotation.x, -0.7 if player.reloading > 0.0 else 0.0, minf(delta * 8.0, 1.0))
+	viewmodel.visible = player.alive
 
 func _physics_process(delta: float) -> void:
 	if not running:

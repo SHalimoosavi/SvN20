@@ -14,10 +14,14 @@ Create a keystore with `keytool`, then add repository secrets `RELEASE_KEYSTORE_
 ## Screenshots
 None yet.
 
-## Current gaps
-No music or footstep sounds, minimap, damage direction indicator, live scoreboard or LOD. Not yet profiled on a phone.
+## Known limitations
+- Characters are one male body with a painted uniform, not modelled clothing.
+- Guns are Kenney's stylised blasters, not realistic firearms.
+- One death animation; no ragdoll. Reload is animated only while standing still.
+- Third-person view, slide, vault, footsteps, music, shell ejection, impact decals, vegetation and quality auto-detection are not built.
+- Frame rate has not been measured on a phone.
 
 ## Roadmap
-1. Close the gaps above.
-2. Online 2-8 players (ENet): send `Actor.cmd` to an authoritative host.
-3. Battle royale: shrinking zone, vehicles, loot.
+1. Close the limitations above.
+2. Online 2-8 players (ENet).
+3. Battle royale mode.
